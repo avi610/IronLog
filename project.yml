@@ -27,7 +27,7 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
     dependencies:
       - package: IronLogCore
-        products: [Domain, Programs, Persistence, Session, Backup, TestSupport]
+        products: [Domain, Programs, Persistence, Session, Backup]
       - package: IronLogUI
         products: [DesignSystem, SystemSurfaces, ExercisePicker, FeatureWorkout, FeatureRoutines, FeatureExercises, FeatureHistory, FeatureProgress, FeaturePrograms, FeatureSettings]
 schemes:
@@ -38,3 +38,7 @@ schemes:
     test:
       targets:
         - package: IronLogUI/DesignSystemTests
+        - package: IronLogUI/ExercisePickerTests
+        - package: IronLogUI/FeatureWorkoutTests
+        - package: IronLogUI/FeatureRoutinesTests
+        - package: IronLogUI/FeatureHistoryTests

@@ -1,7 +1,8 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
-let core: [Target.Dependency] = ["Domain", "Programs", "Session"].map { .product(name: $0, package: "IronLogCore") }
+// TestSupport supplies sample data for previews.
+let core: [Target.Dependency] = ["Domain", "Programs", "Session", "TestSupport"].map { .product(name: $0, package: "IronLogCore") }
 let features = [
     "FeatureWorkout", "FeatureRoutines", "FeatureExercises", "FeatureHistory",
     "FeatureProgress", "FeaturePrograms", "FeatureSettings",
@@ -25,5 +26,7 @@ let package = Package(
                 + (name == "FeatureSettings" ? [.product(name: "Backup", package: "IronLogCore")] : []))
     } + [
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"]),
-    ]
+    ] + ["ExercisePicker", "FeatureWorkout", "FeatureRoutines", "FeatureHistory"].map { name in
+        .testTarget(name: "\(name)Tests", dependencies: core + [.target(name: name)])
+    }
 )

@@ -3,11 +3,13 @@ import SwiftUI
 
 @main
 struct IronLogApp: App {
+    @State private var model = AppModel()
+
     init() { ThemeSetup.apply() }
 
     var body: some Scene {
         WindowGroup {
-            DesignPreviewRoot().themed()
+            RootView(model: model).themed()
         }
     }
 }

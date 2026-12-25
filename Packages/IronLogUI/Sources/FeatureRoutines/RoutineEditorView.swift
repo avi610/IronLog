@@ -21,7 +21,7 @@ struct RoutineEditorView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        problems
+                        if model.saveError != nil || model.visibleProblem != nil { problems }
                         textFields
                         ForEach(model.draft.exercises) { card(for: $0) }
                         Button("Add exercise", systemImage: "plus") {
@@ -32,6 +32,7 @@ struct RoutineEditorView: View {
                     }
                     .padding(Theme.spacing)
                     .disabled(model.isSaving)
+                    .id("content")
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: model.focus) { _, field in
@@ -40,10 +41,10 @@ struct RoutineEditorView: View {
                     withAnimation { proxy.scrollTo(field, anchor: .center) }
                 }
                 .onChange(of: model.visibleProblem) { _, problem in
-                    if problem != nil { withAnimation { proxy.scrollTo("problems", anchor: .top) } }
+                    if problem != nil { withAnimation { proxy.scrollTo("content", anchor: .top) } }
                 }
                 .onChange(of: model.saveError) { _, error in
-                    if error != nil { withAnimation { proxy.scrollTo("problems", anchor: .top) } }
+                    if error != nil { withAnimation { proxy.scrollTo("content", anchor: .top) } }
                 }
             }
             .screenContent()
@@ -93,7 +94,7 @@ struct RoutineEditorView: View {
 
     // MARK: Top
 
-    @ViewBuilder private var problems: some View {
+    private var problems: some View {
         VStack(spacing: 12) {
             if let error = model.saveError {
                 ErrorBanner(
@@ -102,7 +103,6 @@ struct RoutineEditorView: View {
             }
             if let problem = model.visibleProblem { ErrorBanner(problem.message) }
         }
-        .id("problems")
     }
 
     private var textFields: some View {
@@ -279,7 +279,8 @@ private struct SetTable: View {
             switch model.catalog[exercise.exerciseID]?.loadKind {
             case .bodyweight: "Added \(model.settings.unit.rawValue)"
             case .assisted: "Assist \(model.settings.unit.rawValue)"
-            case .external, nil: model.settings.unit.rawValue
+            case .external, nil:
+                typeSize.isAccessibilitySize ? "Weight, \(model.settings.unit.rawValue)" : model.settings.unit.rawValue
             }
         case .minReps: "Reps"
         case .maxReps: "Max reps"

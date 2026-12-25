@@ -28,16 +28,23 @@ public struct TrainScreen: View {
 
     public var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    if let failure = model.failure {
-                        ErrorBanner(
-                            failure.title, message: failure.message, actionTitle: "Try again",
-                            action: { Task { await model.retry() } }, onDismiss: model.dismissFailure)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 24) {
+                        if let failure = model.failure {
+                            ErrorBanner(
+                                failure.title, message: failure.message, actionTitle: "Try again",
+                                action: { Task { await model.retry() } }, onDismiss: model.dismissFailure)
+                        }
+                        if model.isLoaded { content }
                     }
-                    if model.isLoaded { content }
+                    .padding(Theme.spacing)
+                    .id("content")
                 }
-                .padding(Theme.spacing)
+                // The banner is at the top, which may be scrolled away.
+                .onChange(of: model.failure) { _, failure in
+                    if failure != nil { withAnimation { proxy.scrollTo("content", anchor: .top) } }
+                }
             }
             .screenContent()
             .navigationTitle("Train")
@@ -69,7 +76,7 @@ public struct TrainScreen: View {
         if routines.isEmpty {
             EmptyState(
                 "No routines yet",
-                message: "A routine is a list of exercises and sets you do together. Create one to start it with a tap.",
+                message: "A routine is a list of exercises and sets to do together. Create one, then start it with one tap.",
                 systemImage: "list.bullet.clipboard", actionTitle: "Create routine", action: { edit(nil) })
         } else {
             VStack(alignment: .leading, spacing: 12) {
@@ -92,7 +99,8 @@ public struct TrainScreen: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(routine.name).font(.headline).foregroundStyle(Theme.text)
                     Text(model.exerciseNames(in: routine))
-                        .font(.subheadline).foregroundStyle(Theme.textSecondary).lineLimit(2)
+                        .font(.subheadline).foregroundStyle(Theme.textSecondary)
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

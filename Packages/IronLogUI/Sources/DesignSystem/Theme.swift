@@ -6,12 +6,16 @@ import UIKit
 public enum Theme {
     /// crystalBlue: the one accent, for actions and chart lines.
     public static let accent = Color(hex: 0x7E9CD8)
+    /// springBlue: `accent` while pressed.
+    public static let accentPressed = Color(hex: 0x7FB4CA)
     /// springGreen: checked sets only.
     public static let done = Color(hex: 0x98BB6C)
     /// carpYellow: personal records only.
     public static let record = Color(hex: 0xE6C384)
     /// waveRed: delete and discard.
     public static let destructive = Color(hex: 0xE46876)
+    /// peachRed: `destructive` while pressed.
+    public static let destructivePressed = Color(hex: 0xFF5D62)
     /// sumiInk3
     public static let background = Color(hex: 0x1F1F28)
     /// sumiInk4

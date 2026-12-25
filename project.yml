@@ -35,3 +35,6 @@ schemes:
     build:
       targets:
         IronLog: all
+    test:
+      targets:
+        - package: IronLogUI/DesignSystemTests

@@ -23,5 +23,7 @@ let package = Package(
             name: name,
             dependencies: core + ["DesignSystem", "ExercisePicker"]
                 + (name == "FeatureSettings" ? [.product(name: "Backup", package: "IronLogCore")] : []))
-    }
+    } + [
+        .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"]),
+    ]
 )

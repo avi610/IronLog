@@ -211,8 +211,9 @@ private struct Check {
         number(run.dayIndex, "day", in: place)
         number(program.weeksPerCycle, "number of weeks", in: place)
         unique(program.days, "day", in: suffix) { "“\($0.name)”" }
-        unique(program.days.flatMap(\.slots), "exercise", in: suffix) { "\($0.id)" }
         for day in program.days {
+            // Days may share a slot so that a lift progresses on both, as the 5×5 squat does.
+            unique(day.slots, "exercise", in: "\(suffix), \(day.name)") { "\($0.id)" }
             for (index, slot) in day.slots.enumerated() {
                 let place = "\(place), \(day.name), exercise \(index + 1)"
                 exercise(slot.exerciseID, in: place)

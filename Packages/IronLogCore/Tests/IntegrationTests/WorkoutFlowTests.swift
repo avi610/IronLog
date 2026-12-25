@@ -1,3 +1,4 @@
+import Backup
 import Domain
 import Foundation
 import Persistence
@@ -117,6 +118,36 @@ struct WorkoutFlowTests {
         let records = try await session.finish().records
         #expect(records.count == 2)
         #expect(records.allSatisfy { $0.setID == heaviest })
+    }
+
+    @Test("A real backup is valid and restores identically", arguments: BuiltInPrograms.all)
+    func backup(program: ProgramDefinition) async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let (store, session) = try await launch()
+        let weights = Dictionary(
+            program.days.flatMap(\.slots).map { ($0.exerciseID, Weight(kilograms: 60)) }, uniquingKeysWith: { first, _ in first })
+        try await store.programs.save(BuiltInPrograms.makeRun(
+            definition: program, startingWeights: weights, unit: .kg, startedAt: clock.now))
+        for _ in 0..<2 {
+            try await session.start(.program(ProgressionEngine.plan(activeRun(in: store), settings: .defaults(for: .kg))))
+            try checkAll(session)
+            _ = try await session.finish()
+            clock.advance(by: 86_400)
+        }
+        // Repeating an old workout, still in progress, must not reuse its IDs.
+        var snapshot = try await store.backup.exportSnapshot()
+        try await session.start(.repeating(try #require(snapshot.workouts.first)))
+        await session.flush()
+
+        snapshot = try await store.backup.exportSnapshot()
+        let decoded = try BackupCodec.decode(BackupCodec.encode(snapshot))
+        #expect(BackupValidator.validate(decoded).problems == [])
+
+        let other = try await LocalStore.inMemory()
+        try await other.backup.replaceAll(with: decoded)
+        var restored = try await other.backup.exportSnapshot()
+        restored.exportedAt = decoded.exportedAt
+        #expect(restored == decoded)
     }
 
     @Test("A discarded workout leaves history and the program unchanged")

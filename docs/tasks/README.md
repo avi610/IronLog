@@ -17,4 +17,4 @@ Rules for every task:
 | [C1](C1-persistence.md) | Storage and exercise catalog | merged |
 | [C2](C2-calculations-programs.md) | Records, plate calculator, progression engine | merged |
 | [C3](C3-session.md) | Active workout session | merged |
-| [C4](C4-backup-design.md) | Backup files, design components | in progress |
+| [C4](C4-backup-design.md) | Backup files, design components | merged |

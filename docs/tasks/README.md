@@ -20,7 +20,7 @@ Rules for every task:
 | [C4](C4-backup-design.md) | Backup files, design components | merged |
 | [L1](L1-workout.md) | Active workout screen | in progress |
 | [L2](L2-exercises.md) | Exercise picker and list | in progress |
-| [L3](L3-routines.md) | Train tab and routine editor | in progress |
+| [L3](L3-routines.md) | Train tab and routine editor | merged |
 | [L4](L4-history.md) | History | in progress |
 
 L1 to L4 also follow [the shared screen rules](screens.md).

@@ -36,6 +36,7 @@ private struct MainTabs: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var isWorkoutOpen = false
     @State private var isSettingsOpen = false
+    @State private var isStarting = false
     /// A workout the user asked for while another was in progress.
     @State private var waiting: WorkoutStart?
     @State private var errorMessage: String?
@@ -48,7 +49,7 @@ private struct MainTabs: View {
             Tab("Train", systemImage: "dumbbell") {
                 TrainScreen(
                     routines: store.routines, exercises: store.exercises, programs: store.programs,
-                    settings: store.settings, onStart: start, onOpenSettings: { isSettingsOpen = true })
+                    settings: store.settings, onStart: { start($0) }, onOpenSettings: { isSettingsOpen = true })
             }
             Tab("History", systemImage: "clock") {
                 HistoryScreen(
@@ -76,7 +77,7 @@ private struct MainTabs: View {
             presenting: waiting
         ) { next in
             Button("Resume it") { isWorkoutOpen = true }
-            Button("Discard it and start the new one", role: .destructive) { replaceActive(with: next) }
+            Button("Discard it and start the new one", role: .destructive) { start(next, discardingCurrent: true) }
         }
         .alert("Something went wrong", isPresented: isPresent($errorMessage), presenting: errorMessage) { _ in
         } message: { Text($0) }
@@ -90,24 +91,19 @@ private struct MainTabs: View {
         Binding { value.wrappedValue != nil } set: { if !$0 { value.wrappedValue = nil } }
     }
 
-    private func start(_ source: WorkoutStart) {
+    /// Ignored while another start is running, so a double tap can't report the workout it just
+    /// started as already in progress.
+    private func start(_ source: WorkoutStart, discardingCurrent: Bool = false) {
+        guard !isStarting else { return }
+        isStarting = true
         Task {
+            defer { isStarting = false }
             do {
+                if discardingCurrent { try await session.discard() }
                 try await session.start(source)
                 isWorkoutOpen = true
             } catch SessionError.alreadyActive {
                 waiting = source
-            } catch {
-                errorMessage = error.localizedDescription
-            }
-        }
-    }
-
-    private func replaceActive(with source: WorkoutStart) {
-        Task {
-            do {
-                try await session.discard()
-                start(source)
             } catch {
                 errorMessage = error.localizedDescription
             }

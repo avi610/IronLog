@@ -11,7 +11,6 @@ struct WorkoutEditorView: View {
 
     @State private var isConfirmingDiscard = false
     @State private var isPickingExercises = false
-    @State private var exerciseToRemove: WorkoutExercise?
     @FocusState private var isTyping: Bool
     @Environment(\.dismiss) private var dismiss
 
@@ -32,12 +31,13 @@ struct WorkoutEditorView: View {
                     isTyping = false
                     withAnimation { scroller.scrollTo(field.setID, anchor: .center) }
                 }
+                .screenContent()
+                .safeAreaInset(edge: .bottom, spacing: 0) { numberPad }
+                .navigationTitle("Edit workout")
+                .navigationBarTitleDisplayMode(.inline)
+                // Outside `screenContent`, whose text colour would hide which buttons are disabled.
                 .toolbar { toolbar(scroller) }
             }
-            .screenContent()
-            .safeAreaInset(edge: .bottom, spacing: 0) { numberPad }
-            .navigationTitle("Edit workout")
-            .navigationBarTitleDisplayMode(.inline)
         }
         .onChange(of: isTyping) { _, isTyping in if isTyping { editor.closePad() } }
         .interactiveDismissDisabled(editor.draft.hasChanges || editor.isSaving)
@@ -112,22 +112,13 @@ struct WorkoutEditorView: View {
             ForEach(editor.draft.workout.exercises) { performed in
                 EditedExerciseCard(
                     editor: editor, performed: performed, superset: performed.supersetGroup.flatMap { supersets[$0] },
-                    missing: missing, isTyping: $isTyping, onRemove: { exerciseToRemove = performed })
+                    missing: missing, isTyping: $isTyping)
             }
             Button("Add exercise", systemImage: "plus") {
                 editor.closePad()
                 isPickingExercises = true
             }
             .buttonStyle(.secondary(.fullWidth))
-        }
-        .confirmationDialog(
-            "Remove this exercise and its sets?",
-            isPresented: Binding { exerciseToRemove != nil } set: { if !$0 { exerciseToRemove = nil } },
-            titleVisibility: .visible, presenting: exerciseToRemove
-        ) { performed in
-            Button("Remove \(editor.catalog[performed.exerciseID]?.name ?? "exercise")", role: .destructive) {
-                editor.removeExercise(id: performed.id)
-            }
         }
     }
 
@@ -167,8 +158,8 @@ private struct EditedExerciseCard: View {
     let superset: String?
     let missing: Set<UUID>
     let isTyping: FocusState<Bool>.Binding
-    let onRemove: () -> Void
 
+    @State private var isConfirmingRemoval = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var name: String { editor.catalog[performed.exerciseID]?.name ?? HistoryText.unknownExercise }
@@ -184,12 +175,17 @@ private struct EditedExerciseCard: View {
                     Text(name).font(.title3.bold()).accessibilityAddTraits(.isHeader)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Button(action: onRemove) {
+                Button { isConfirmingRemoval = true } label: {
                     Image(systemName: "trash").foregroundStyle(Theme.destructive)
                         .frame(minWidth: 44, minHeight: 44).contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Remove \(name)")
+                .confirmationDialog(
+                    "Remove \(name) and its sets?", isPresented: $isConfirmingRemoval, titleVisibility: .visible
+                ) {
+                    Button("Remove exercise", role: .destructive) { editor.removeExercise(id: performed.id) }
+                }
             }
             if performed.sets.isEmpty {
                 Text("No sets. This exercise is removed when you save.")
@@ -273,7 +269,7 @@ private struct EditedExerciseCard: View {
             Button("Remove set", systemImage: "trash", role: .destructive) { editor.removeSet(id: set.id) }
         } label: {
             HStack(spacing: 4) {
-                Text(typeSize.isAccessibilitySize ? "\(label.spoken), \(set.kind.title.lowercased())" : shortText(set, label))
+                Text(typeSize.isAccessibilitySize ? longText(set, label) : shortText(set, label))
                     .font(.number(.body))
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                     .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.5)
@@ -294,6 +290,13 @@ private struct EditedExerciseCard: View {
         case .warmup, .working: label.short
         case .drop: "\(label.short) D"
         case .failure: "\(label.short) F"
+        }
+    }
+
+    private func longText(_ set: SetEntry, _ label: SetLabel) -> String {
+        switch set.kind {
+        case .warmup, .working: label.spoken
+        case .drop, .failure: "\(label.spoken), \(set.kind.title.lowercased())"
         }
     }
 

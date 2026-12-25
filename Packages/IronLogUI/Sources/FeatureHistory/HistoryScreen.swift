@@ -72,7 +72,7 @@ public struct HistoryScreen: View {
         .overlay {
             if months.isEmpty {
                 EmptyState(
-                    "No matches", message: "Search for a workout or an exercise.", systemImage: "magnifyingglass")
+                    "No matches", message: "Try another workout or exercise name.", systemImage: "magnifyingglass")
             }
         }
         .searchable(text: $model.searchText, prompt: "Workouts and exercises")

@@ -36,13 +36,6 @@ struct WorkoutDetailView: View {
             } message: {
                 Text("The routine gets the same exercises and sets, with these reps and weights as targets.")
             }
-            .confirmationDialog("Delete this workout?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-                Button("Delete workout", role: .destructive) {
-                    Task { if await model.delete() { dismiss() } }
-                }
-            } message: {
-                Text("This can't be undone.")
-            }
     }
 
     @ViewBuilder private var content: some View {
@@ -71,6 +64,13 @@ struct WorkoutDetailView: View {
                 Button("Delete workout", systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
             }
             .disabled(model.isBusy)
+            .confirmationDialog("Delete this workout?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+                Button("Delete workout", role: .destructive) {
+                    Task { if await model.delete() { dismiss() } }
+                }
+            } message: {
+                Text("This can't be undone.")
+            }
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button("Edit") { edit(workout) }.disabled(model.isBusy || model.settings == nil)
@@ -126,7 +126,7 @@ struct WorkoutDetailView: View {
             }
         }
         if let name = model.savedRoutineName {
-            Label("“\(name)” is now in your routines.", systemImage: "checkmark.circle.fill")
+            Label("“\(name)” is now in your routines.", systemImage: "checkmark.circle")
                 .font(.subheadline)
                 .card()
         }

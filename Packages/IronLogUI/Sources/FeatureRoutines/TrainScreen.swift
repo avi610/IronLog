@@ -33,12 +33,13 @@ public struct TrainScreen: View {
                     }
                     Button("Start empty workout", systemImage: "plus", action: onStart)
                         .buttonStyle(.bordered)
+                        .actionColor()
                         .controlSize(.large)
                         .frame(maxWidth: .infinity)
                 }
                 .padding(Theme.spacing)
             }
-            .background(Theme.background)
+            .screenContent()
             .navigationTitle("Train")
             .toolbar {
                 Button("Settings", systemImage: "gearshape") {}
@@ -50,14 +51,14 @@ public struct TrainScreen: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(session.name).font(.title2.bold())
-                Text(sessionContext).font(.subheadline).foregroundStyle(.secondary)
+                Text(sessionContext).font(.subheadline).foregroundStyle(Theme.textSecondary)
             }
             VStack(spacing: 10) {
                 ForEach(session.exercises) { exercise in
                     HStack(alignment: .firstTextBaseline) {
                         Text(exerciseNames[exercise.exerciseID] ?? "Unknown exercise")
                         Spacer()
-                        Text(plan(for: exercise)).foregroundStyle(.secondary)
+                        Text(plan(for: exercise)).foregroundStyle(Theme.textSecondary)
                         Text(exercise.sets.first?.target?.weight?.label(in: unit) ?? "")
                             .font(.number(.body))
                             .frame(minWidth: 76, alignment: .trailing)
@@ -83,13 +84,14 @@ public struct TrainScreen: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(routine.name).font(.headline)
                 Text(routine.exercises.compactMap { exerciseNames[$0.exerciseID] }.joined(separator: ", "))
-                    .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    .font(.subheadline).foregroundStyle(Theme.textSecondary).lineLimit(1)
             }
             Spacer()
             Button("Start \(routine.name)", systemImage: "play.fill", action: onStart)
                 .labelStyle(.iconOnly)
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.circle)
+                .actionColor()
         }
         .card()
     }

@@ -1,3 +1,4 @@
+import DesignSystem
 import Domain
 import FeatureHistory
 import FeatureProgress
@@ -42,6 +43,7 @@ struct DesignPreviewRoot: View {
             ActiveWorkoutScreen(
                 state: sample.active, exerciseNames: sample.names, previous: sample.previous, unit: unit
             ) { isWorkoutOpen = false }
+            .themed()
         }
         .task {
             let store = InMemoryStore(sample.contents)

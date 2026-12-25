@@ -28,7 +28,7 @@ public struct HistoryScreen: View {
                 .listRowBackground(Theme.surface)
             }
             .scrollContentBackground(.hidden)
-            .background(Theme.background)
+            .screenContent()
             .navigationTitle("History")
         }
     }
@@ -37,13 +37,13 @@ public struct HistoryScreen: View {
         HStack(alignment: .top, spacing: 16) {
             VStack(spacing: 0) {
                 Text(workout.startedAt, format: .dateTime.day()).font(.number(.title2, weight: .bold))
-                Text(workout.startedAt, format: .dateTime.weekday(.abbreviated)).font(.caption).foregroundStyle(.secondary)
+                Text(workout.startedAt, format: .dateTime.weekday(.abbreviated)).font(.caption).foregroundStyle(Theme.textSecondary)
             }
             .frame(width: 40)
             VStack(alignment: .leading, spacing: 4) {
                 Text(workout.name).font(.headline)
                 Text(workout.exerciseIDs.compactMap { exerciseNames[$0] }.joined(separator: ", "))
-                    .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    .font(.subheadline).foregroundStyle(Theme.textSecondary).lineLimit(1)
                 HStack(spacing: 16) {
                     Text(Format.duration(from: workout.startedAt, to: workout.endedAt))
                     Text("\(workout.completedSetCount) sets")

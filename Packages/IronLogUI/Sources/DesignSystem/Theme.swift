@@ -1,31 +1,41 @@
 import SwiftUI
 import UIKit
 
+/// Colours from the Kanagawa "wave" theme (github.com/rebelot/kanagawa.nvim), named as they are there.
+/// Wave is dark only, so the app always runs in dark mode.
 public enum Theme {
-    /// Rust: the one accent, for primary actions and the current value in charts.
-    public static let accent = adaptive(light: 0xB93C0B, dark: 0xFF7A45)
-    /// Checked sets only.
-    public static let done = adaptive(light: 0x1B7F4B, dark: 0x3DD68C)
-    /// Personal records only.
-    public static let record = adaptive(light: 0x8A6100, dark: 0xF5C542)
-    public static let background = adaptive(light: 0xF4F2F0, dark: 0x100F0E)
-    public static let surface = adaptive(light: 0xFFFFFF, dark: 0x1D1B1A)
-    public static let field = adaptive(light: 0xECE9E6, dark: 0x2C2927)
-    /// Text and icons on top of `accent` or `done`.
-    public static let onFill = adaptive(light: 0xFFFFFF, dark: 0x100F0E)
+    /// crystalBlue: the one accent, for actions and chart lines.
+    public static let accent = Color(hex: 0x7E9CD8)
+    /// springGreen: checked sets only.
+    public static let done = Color(hex: 0x98BB6C)
+    /// carpYellow: personal records only.
+    public static let record = Color(hex: 0xE6C384)
+    /// waveRed: delete and discard.
+    public static let destructive = Color(hex: 0xE46876)
+    /// sumiInk3
+    public static let background = Color(hex: 0x1F1F28)
+    /// sumiInk4
+    public static let surface = Color(hex: 0x2A2A37)
+    /// sumiInk5
+    public static let field = Color(hex: 0x363646)
+    /// sumiInk6: borders and gridlines, never text.
+    public static let line = Color(hex: 0x54546D)
+    /// fujiWhite
+    public static let text = Color(hex: 0xDCD7BA)
+    /// oniViolet2
+    public static let textSecondary = Color(hex: 0xB8B4D0)
+    /// sumiInk0: text and icons on top of `accent` or `done`.
+    public static let onFill = Color(hex: 0x16161D)
 
     public static let spacing: CGFloat = 16
     public static let cardRadius: CGFloat = 20
     public static let fieldRadius: CGFloat = 10
+}
 
-    private static func adaptive(light: UInt32, dark: UInt32) -> Color {
-        Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? uiColor(dark) : uiColor(light) })
-    }
-
-    private static func uiColor(_ hex: UInt32) -> UIColor {
-        UIColor(
-            red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
-            blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+extension Color {
+    fileprivate init(hex: UInt32) {
+        self.init(
+            red: Double(hex >> 16 & 0xFF) / 255, green: Double(hex >> 8 & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
     }
 }
 
@@ -41,5 +51,31 @@ extension View {
         padding(Theme.spacing)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.surface, in: .rect(cornerRadius: Theme.cardRadius))
+    }
+}
+
+extension View {
+    /// Applies the theme to a whole screen tree. Use once at the root and once inside each full-screen cover or sheet.
+    public func themed() -> some View {
+        tint(Theme.accent).preferredColorScheme(.dark)
+    }
+
+    /// Text colours and background for a screen's content. Text colour is set here rather than at the
+    /// root because it would also override the accent on toolbar buttons and tab icons.
+    public func screenContent() -> some View {
+        foregroundStyle(Theme.text, Theme.textSecondary).background(Theme.background)
+    }
+
+    /// Marks a plain or bordered button inside `screenContent` as an action.
+    public func actionColor() -> some View { foregroundStyle(Theme.accent) }
+}
+
+@MainActor
+public enum ThemeSetup {
+    /// Navigation titles ignore SwiftUI text colours, so UIKit sets them. Call once at launch.
+    public static func apply() {
+        let title: [NSAttributedString.Key: Any] = [.foregroundColor: UIColor(Theme.text)]
+        UINavigationBar.appearance().largeTitleTextAttributes = title
+        UINavigationBar.appearance().titleTextAttributes = title
     }
 }

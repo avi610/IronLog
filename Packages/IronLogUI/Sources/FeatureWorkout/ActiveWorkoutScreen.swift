@@ -30,11 +30,12 @@ public struct ActiveWorkoutScreen: View {
                     ForEach($workout.exercises) { $exercise in exerciseCard($exercise) }
                     Button("Add exercise", systemImage: "plus") {}
                         .buttonStyle(.bordered)
+                        .actionColor()
                         .controlSize(.large)
                 }
                 .padding(Theme.spacing)
             }
-            .background(Theme.background)
+            .screenContent()
             .safeAreaInset(edge: .bottom) {
                 if let rest { RestBar(rest: rest, onExtend: extendRest, onSkip: { self.rest = nil }) }
             }
@@ -46,9 +47,9 @@ public struct ActiveWorkoutScreen: View {
                 }
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 0) {
-                        Text(workout.name).font(.headline)
+                        Text(workout.name).font(.headline).foregroundStyle(Theme.text)
                         Text(workout.startedAt, style: .timer)
-                            .font(.number(.caption, weight: .medium)).foregroundStyle(.secondary)
+                            .font(.number(.caption, weight: .medium)).foregroundStyle(Theme.textSecondary)
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) { Button("Finish") {} }
@@ -62,7 +63,7 @@ public struct ActiveWorkoutScreen: View {
                 Text(exerciseNames[exercise.wrappedValue.exerciseID] ?? "Unknown exercise").font(.title3.bold())
                 Spacer()
                 Button("Exercise options", systemImage: "ellipsis") {}
-                    .labelStyle(.iconOnly).foregroundStyle(.secondary)
+                    .labelStyle(.iconOnly).foregroundStyle(Theme.textSecondary)
             }
             HStack(spacing: 8) {
                 Text("Set").frame(width: 28)
@@ -71,7 +72,7 @@ public struct ActiveWorkoutScreen: View {
                 Text("Reps").frame(width: 56)
                 Color.clear.frame(width: 44, height: 1)
             }
-            .font(.caption).foregroundStyle(.secondary)
+            .font(.caption).foregroundStyle(Theme.textSecondary)
             ForEach(Array(exercise.wrappedValue.sets.enumerated()), id: \.element.id) { index, set in
                 SetRow(
                     label: label(for: index, in: exercise.wrappedValue.sets),
@@ -88,6 +89,7 @@ public struct ActiveWorkoutScreen: View {
                 exercise.wrappedValue.sets.append(copy)
             }
             .font(.subheadline.weight(.medium))
+            .actionColor()
             .frame(maxWidth: .infinity)
         }
         .card()
@@ -125,15 +127,15 @@ struct SetRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(label).font(.number(.body)).foregroundStyle(.secondary).frame(width: 28)
-            Text(previousText).font(.number(.subheadline, weight: .regular)).foregroundStyle(.secondary)
+            Text(label).font(.number(.body)).foregroundStyle(Theme.textSecondary).frame(width: 28)
+            Text(previousText).font(.number(.subheadline, weight: .regular)).foregroundStyle(Theme.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             field(set.weight?.text(in: unit) ?? "–", width: 72)
             field(set.reps.map(String.init) ?? "–", width: 56)
             Button(action: onToggle) {
                 Image(systemName: "checkmark")
                     .font(.headline)
-                    .foregroundStyle(set.isCompleted ? Theme.onFill : .secondary)
+                    .foregroundStyle(set.isCompleted ? Theme.onFill : Theme.textSecondary)
                     .frame(width: 44, height: 44)
                     .background(set.isCompleted ? Theme.done : Theme.field, in: .rect(cornerRadius: Theme.fieldRadius))
             }
@@ -165,9 +167,9 @@ struct RestBar: View {
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Rest").font(.caption).foregroundStyle(.secondary)
+                Text("Rest").font(.caption).foregroundStyle(Theme.textSecondary)
                 Text(timerInterval: rest.startedAt...rest.endsAt, countsDown: true)
-                    .font(.number(.title, weight: .bold))
+                    .font(.number(.title, weight: .bold)).foregroundStyle(Theme.text)
             }
             Spacer()
             Button("+15 s", action: onExtend).buttonStyle(.bordered)
@@ -176,7 +178,7 @@ struct RestBar: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .background(Theme.surface, in: .rect(cornerRadius: 26))
-        .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(.primary.opacity(0.12)) }
+        .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(Theme.line) }
         .shadow(color: .black.opacity(0.18), radius: 16, y: 6)
         .padding(.horizontal, Theme.spacing)
     }
@@ -199,9 +201,10 @@ public struct ActiveWorkoutBar: View {
                 Spacer()
                 Text(state.workout.startedAt, style: .timer)
                     .font(.number(.subheadline)).multilineTextAlignment(.trailing)
-                Image(systemName: "chevron.up").foregroundStyle(.secondary)
+                Image(systemName: "chevron.up").foregroundStyle(Theme.textSecondary)
             }
             .padding(.horizontal)
+            .foregroundStyle(Theme.text)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

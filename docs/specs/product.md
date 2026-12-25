@@ -13,6 +13,10 @@
 | **Progress** | Searchable exercise list; per-exercise charts (e1RM, top weight, volume), PRs, past sessions; weekly volume overview |
 | **Settings** (gear) | Units, default rest, weight increment, bar and plates, backup, export, import |
 
+### Look
+
+Kanagawa "wave" colours, always dark. `Theme` in `DesignSystem` holds the values. Blue means an action, green a checked set, yellow a personal record.
+
 ### Active workout rules
 
 - Set rows prefill from the program target, then routine target, then the last completed performance.

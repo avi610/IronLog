@@ -1,0 +1,37 @@
+# Source of truth for the Xcode project. Run `xcodegen generate` after editing.
+name: IronLog
+options:
+  deploymentTarget:
+    iOS: "26.0"
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+packages:
+  IronLogCore:
+    path: Packages/IronLogCore
+  IronLogUI:
+    path: Packages/IronLogUI
+targets:
+  IronLog:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    dependencies:
+      - package: IronLogCore
+        product: Domain
+      - package: IronLogUI
+        product: FeatureWorkout
+schemes:
+  IronLog:
+    build:
+      targets:
+        IronLog: all

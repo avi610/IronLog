@@ -1,0 +1,6 @@
+// Personal signing values go in Config/Local.xcconfig, which git ignores:
+//   DEVELOPMENT_TEAM = <your team ID>
+//   PRODUCT_BUNDLE_IDENTIFIER = <a unique ID, needed to install on your iPhone>
+PRODUCT_BUNDLE_IDENTIFIER = dev.ironlog.IronLog
+CODE_SIGN_STYLE = Automatic
+#include? "Local.xcconfig"

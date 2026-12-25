@@ -108,6 +108,7 @@ struct RoutineEditorView: View {
     private var textFields: some View {
         VStack(spacing: 12) {
             TextField("Name", text: $model.draft.name, prompt: prompt("Name, such as Push day"), axis: .vertical)
+                .accessibilityLabel("Name")
                 .font(.title3.bold())
                 .focused($textInput, equals: .name)
                 .submitLabel(.done)
@@ -119,6 +120,7 @@ struct RoutineEditorView: View {
                 }
                 .inputField()
             TextField("Notes", text: $model.draft.notes, prompt: prompt("Notes"), axis: .vertical)
+                .accessibilityLabel("Notes")
                 .focused($textInput, equals: .notes)
                 .inputField()
         }

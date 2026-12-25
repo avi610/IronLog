@@ -6,7 +6,7 @@
 - [x] 1. Foundation: shared types, protocols, fakes, screen designs
 - [x] **Checkpoint 1:** user approves the data model and main screens
 - [x] 2. Core: storage, calculations, progression, session, backup codec, exercise catalog, design components
-- [ ] 3. Working logger: active workout, routines, picker, history, basic export
+- [x] 3. Working logger: active workout, routines, picker, history, basic export
 - [ ] **Checkpoint 2:** user installs on iPhone and logs a real workout
 - [ ] 4. Programs, progress charts, settings, full backup, Live Activity, widgets
 - [ ] **Checkpoint 3:** user tries programs, Lock Screen buttons and widgets on the phone

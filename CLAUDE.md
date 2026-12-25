@@ -16,6 +16,7 @@ Claude implements; the user oversees at a high level and reviews at the checkpoi
 
 - Core tests: `swift test --package-path Packages/IronLogCore`
 - Everything: `scripts/test.sh`
+- Main flows in the real app, before each checkpoint: `scripts/ui-test.sh`
 - After editing `project.yml`, or adding or removing files in `App/`: `xcodegen generate`
 
 ## Conventions

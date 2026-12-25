@@ -30,7 +30,24 @@ targets:
         products: [Domain, Programs, Persistence, Session, Backup]
       - package: IronLogUI
         products: [DesignSystem, SystemSurfaces, ExercisePicker, FeatureWorkout, FeatureRoutines, FeatureExercises, FeatureHistory, FeatureProgress, FeaturePrograms, FeatureSettings]
+  IronLogUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: IronLog
 schemes:
+  IronLogUITests:
+    build:
+      targets:
+        IronLog: all
+        IronLogUITests: [test]
+    test:
+      targets: [IronLogUITests]
   IronLog:
     build:
       targets:

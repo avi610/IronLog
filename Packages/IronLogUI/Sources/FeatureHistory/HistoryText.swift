@@ -47,7 +47,7 @@ enum HistoryText {
     }
 }
 
-/// How a set is numbered: warm-ups are counted apart from the rest.
+/// How a set is numbered: warm-ups are counted apart from the rest. Kinds other than working show a letter.
 struct SetLabel: Equatable {
     var short: String
     var spoken: String
@@ -62,7 +62,12 @@ struct SetLabel: Equatable {
                 result[set.id] = SetLabel(short: "W", spoken: "Warm-up \(warmups)")
             } else {
                 others += 1
-                result[set.id] = SetLabel(short: "\(others)", spoken: "Set \(others)")
+                let short = switch set.kind {
+                case .drop: "D"
+                case .failure: "F"
+                case .working, .warmup: "\(others)"
+                }
+                result[set.id] = SetLabel(short: short, spoken: "Set \(others)")
             }
         }
         return result

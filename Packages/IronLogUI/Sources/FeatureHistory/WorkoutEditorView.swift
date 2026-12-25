@@ -269,7 +269,7 @@ private struct EditedExerciseCard: View {
             Button("Remove set", systemImage: "trash", role: .destructive) { editor.removeSet(id: set.id) }
         } label: {
             HStack(spacing: 4) {
-                Text(typeSize.isAccessibilitySize ? longText(set, label) : shortText(set, label))
+                Text(typeSize.isAccessibilitySize ? longText(set, label) : label.short)
                     .font(.number(.body))
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                     .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.5)
@@ -282,15 +282,6 @@ private struct EditedExerciseCard: View {
         }
         .accessibilityLabel("\(label.spoken) options")
         .accessibilityValue(set.kind.title)
-    }
-
-    /// "W", "2", or "2 D" and "2 F" for drop sets and sets to failure.
-    private func shortText(_ set: SetEntry, _ label: SetLabel) -> String {
-        switch set.kind {
-        case .warmup, .working: label.short
-        case .drop: "\(label.short) D"
-        case .failure: "\(label.short) F"
-        }
     }
 
     private func longText(_ set: SetEntry, _ label: SetLabel) -> String {

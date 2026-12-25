@@ -311,9 +311,9 @@ struct HistoryTextTests {
 
     @Test("Warm-ups don't use up set numbers")
     func labels() {
-        let sets = [SetEntry(kind: .warmup), SetEntry(), SetEntry(kind: .drop)]
+        let sets = [SetEntry(kind: .warmup), SetEntry(), SetEntry(kind: .drop), SetEntry()]
         let labels = SetLabel.labels(for: sets)
-        #expect(sets.map { labels[$0.id]?.short } == ["W", "1", "2"])
+        #expect(sets.map { labels[$0.id]?.short } == ["W", "1", "D", "3"])
     }
 
     @Test("Supersets are lettered in the order they appear")

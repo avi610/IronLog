@@ -11,6 +11,16 @@ public enum LocalStoreError: Error, Equatable {
     case catalogMissing
 }
 
+extension LocalStoreError: LocalizedError {
+    public var errorDescription: String? {
+        switch self {
+        case .unreadableData: "The saved data is damaged, or was made by a newer version of IronLog."
+        case .duplicateID: "The backup lists the same item twice."
+        case .catalogMissing: "The built-in exercises are missing from the app. Installing it again over the top should fix this."
+        }
+    }
+}
+
 /// The app's saved data. Open one per file and share it: streams only report changes made through the same store.
 public final class LocalStore: Sendable {
     private let storage: StorageActor

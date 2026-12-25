@@ -81,7 +81,7 @@ private struct MainTabs: View {
         }
         .alert("Something went wrong", isPresented: isPresent($errorMessage), presenting: errorMessage) { _ in
         } message: { Text($0) }
-        .task { showLoadFailure() }
+        .task { openAfterLoadFailure() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { saveBeforeSuspending() }
         }
@@ -104,14 +104,19 @@ private struct MainTabs: View {
                 isWorkoutOpen = true
             } catch SessionError.alreadyActive {
                 waiting = source
+            } catch SessionError.loadFailed {
+                // Reports the failure to the workout screen, or finds the workout this time.
+                await session.restore()
+                if session.state == nil { openAfterLoadFailure() } else { waiting = source }
             } catch {
                 errorMessage = error.localizedDescription
             }
         }
     }
 
-    private func showLoadFailure() {
-        if case .loadFailed = session.lastError { errorMessage = session.lastError?.localizedDescription }
+    /// The workout screen offers to try again or discard when the saved workout can't be read.
+    private func openAfterLoadFailure() {
+        if case .loadFailed = session.lastError { isWorkoutOpen = true }
     }
 
     /// Asks iOS for time to finish saving after the app leaves the screen.

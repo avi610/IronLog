@@ -19,6 +19,7 @@ let package = Package(
         .testTarget(name: "ProgramsTests", dependencies: ["Programs", "TestSupport"]),
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence", "TestSupport"]),
         .testTarget(name: "SessionTests", dependencies: ["Session", "TestSupport"]),
+        .testTarget(name: "IntegrationTests", dependencies: ["Persistence", "Programs", "Session"]),
         .testTarget(name: "BackupTests", dependencies: ["Backup", "TestSupport"]),
     ]
 )

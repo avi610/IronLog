@@ -42,19 +42,21 @@ public protocol SettingsStore: Sendable {
 
 public protocol BackupStore: Sendable {
     func exportSnapshot() async throws -> BackupSnapshot
-    /// Replaces all stored data, all or nothing.
+    /// Replaces all stored data, all or nothing. Finish or discard the active workout first:
+    /// a running session would save over the imported one.
     func replaceAll(with snapshot: BackupSnapshot) async throws
 }
 
 // Side effects triggered by the workout session.
 
 public protocol RestAlerting: Sendable {
+    /// Replaces any alert scheduled earlier.
     func schedule(_ rest: RestTimer) async
     func cancel() async
 }
 
 public protocol ActivityPresenting: Sendable {
-    /// `nil` ends the Live Activity.
+    /// `nil` ends the Live Activity. Called after every edit, so skip updates that change nothing visible.
     func update(_ state: ActiveWorkoutState?) async
 }
 

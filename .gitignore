@@ -4,3 +4,4 @@ DerivedData/
 *.xcodeproj/
 xcuserdata/
 Local.xcconfig
+.claude/worktrees/

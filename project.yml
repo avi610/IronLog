@@ -27,9 +27,9 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
     dependencies:
       - package: IronLogCore
-        product: Domain
+        products: [Domain, Programs, Persistence, Session, Backup, TestSupport]
       - package: IronLogUI
-        product: FeatureWorkout
+        products: [DesignSystem, SystemSurfaces, ExercisePicker, FeatureWorkout, FeatureRoutines, FeatureExercises, FeatureHistory, FeatureProgress, FeaturePrograms, FeatureSettings]
 schemes:
   IronLog:
     build:

@@ -1,11 +1,11 @@
-import FeatureWorkout
+import DesignSystem
 import SwiftUI
 
 @main
 struct IronLogApp: App {
     var body: some Scene {
         WindowGroup {
-            TrainScreen()
+            DesignPreviewRoot().tint(Theme.accent)
         }
     }
 }

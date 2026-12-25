@@ -1,19 +1,27 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
+let core: [Target.Dependency] = ["Domain", "Programs", "Session"].map { .product(name: $0, package: "IronLogCore") }
+let features = [
+    "FeatureWorkout", "FeatureRoutines", "FeatureExercises", "FeatureHistory",
+    "FeatureProgress", "FeaturePrograms", "FeatureSettings",
+]
+
 let package = Package(
     name: "IronLogUI",
     platforms: [.iOS("26.0")],
-    products: [
-        .library(name: "FeatureWorkout", targets: ["FeatureWorkout"]),
-    ],
-    dependencies: [
-        .package(path: "../IronLogCore"),
-    ],
+    products: (["DesignSystem", "SystemSurfaces", "ExercisePicker"] + features).map {
+        .library(name: $0, targets: [$0])
+    },
+    dependencies: [.package(path: "../IronLogCore")],
     targets: [
+        .target(name: "DesignSystem", dependencies: [.product(name: "Domain", package: "IronLogCore")]),
+        .target(name: "SystemSurfaces", dependencies: core + ["DesignSystem"]),
+        .target(name: "ExercisePicker", dependencies: core + ["DesignSystem"]),
+    ] + features.map { name in
         .target(
-            name: "FeatureWorkout",
-            dependencies: [.product(name: "Domain", package: "IronLogCore")]
-        ),
-    ]
+            name: name,
+            dependencies: core + ["DesignSystem", "ExercisePicker"]
+                + (name == "FeatureSettings" ? [.product(name: "Backup", package: "IronLogCore")] : []))
+    }
 )

@@ -3,15 +3,15 @@
 ```swift
 enum ProgressionRule {
   case linear(sets: Int, reps: Int, incrementKg: Double, failuresBeforeDeload: Int, deloadFactor: Double)
-  case doubleProgression(sets: Int, repRange: ClosedRange<Int>, incrementKg: Double)
+  case doubleProgression(sets: Int, reps: RepRange, incrementKg: Double)
   case percentage(weeks: [[PercentSet]], cycleIncrementKg: Double)
 }
-struct PercentSet { percent: Double; reps: Int; isAMRAP: Bool }
+struct PercentSet { fraction: Double; reps: Int; isAMRAP: Bool }
 struct ProgramSlot { id; exerciseID; rule: ProgressionRule; restSeconds }
 struct ProgramDefinition { id; name; summary; weeksPerCycle; days: [ProgramDay] }  // day = name + slots
-struct SlotState { weight: Weight; consecutiveFailures: Int }   // weight = training max for percentage
+struct SlotState { slotID: UUID; weight: Weight; consecutiveFailures: Int }   // weight = training max for percentage
 struct ProgramRun { id; definition; startedAt; cycle; week; dayIndex;
-                    slotStates: [UUID: SlotState]; status; lastAppliedWorkoutID: UUID? }
+                    slotStates: [SlotState]; status; lastAppliedWorkoutID: UUID? }
 
 func plan(_ run: ProgramRun, settings: AppSettings) -> PlannedSession
 func advance(_ run: ProgramRun, with w: Workout) -> (ProgramRun, [ProgressionChange])

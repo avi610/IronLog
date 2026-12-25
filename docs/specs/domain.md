@@ -13,7 +13,9 @@ struct Weight { var kilograms: Double }          // display conversion only at t
 struct Exercise { id: UUID; name; primaryMuscle: Muscle; secondaryMuscles: [Muscle];
                   equipment: Equipment; loadKind; metric; isCustom; isArchived; notes }
 
-struct SetTarget { reps: ClosedRange<Int>?; weight: Weight?; duration: TimeInterval?;
+struct RepRange { min: Int; max: Int }
+
+struct SetTarget { reps: RepRange?; weight: Weight?; duration: TimeInterval?;
                    rpe: Double?; isAMRAP: Bool }
 struct SetTemplate { id; kind; target: SetTarget }
 struct RoutineExercise { id; exerciseID; supersetGroup: Int?; restSeconds: Int; sets: [SetTemplate] }
@@ -31,6 +33,8 @@ struct ActiveWorkoutState { workout: Workout; rest: RestTimer? }
 ```
 
 All are `Codable, Sendable, Equatable`; entities are `Identifiable`. Array order is display order.
+
+The code in `Packages/IronLogCore/Sources/Domain` is the source of truth for exact signatures. Assisted weight is stored as a positive amount of help. IDs for lifts used by built-in programs are fixed in `BuiltInExerciseID`.
 
 ### Calculation rules
 
@@ -73,7 +77,7 @@ protocol ProgramRepository: Sendable {
 }
 protocol SettingsStore: Sendable {
   func observe() -> AsyncStream<AppSettings>
-  func update(_ s: AppSettings) async
+  func update(_ s: AppSettings) async throws
 }
 protocol BackupStore: Sendable {                 // implemented by Persistence
   func exportSnapshot() async throws -> BackupSnapshot

@@ -3,7 +3,7 @@
 ## Progress
 
 - [x] Setup: toolchain, repo, app and core package compile
-- [ ] 1. Foundation: shared types, protocols, fakes, screen designs
+- [x] 1. Foundation: shared types, protocols, fakes, screen designs
 - [ ] **Checkpoint 1:** user approves the data model and main screens
 - [ ] 2. Core: storage, calculations, progression, session, backup codec, exercise catalog, design components
 - [ ] 3. Working logger: active workout, routines, picker, history, basic export

@@ -24,6 +24,6 @@ Claude implements; the user oversees at a high level and reviews at the checkpoi
 - `Domain` imports only Foundation. Feature modules never import each other.
 - SwiftData types stay inside `Persistence`; other modules use value types and repository protocols.
 - Inject time (`now: () -> Date`); do not call `Date()` in logic.
-- Every target and shared contract is declared up front in the foundation step, so agents never need to edit manifests.
+- Every package target and shared contract is declared up front in the foundation step, so agents never need to edit manifests.
 - `IronLog.xcodeproj` is generated. Never edit or commit it.
 - Signing values go in `Config/Local.xcconfig`, which is not committed.

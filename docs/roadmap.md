@@ -7,13 +7,22 @@
 - [x] **Checkpoint 1:** user approves the data model and main screens
 - [x] 2. Core: storage, calculations, progression, session, backup codec, exercise catalog, design components
 - [x] 3. Working logger: active workout, routines, picker, history, basic export
-- [ ] **Checkpoint 2:** user installs on iPhone and logs a real workout
+- [x] **Checkpoint 2:** user installs on iPhone and logs a real workout
 - [ ] 4. Programs, progress charts, settings, full backup, Live Activity, widgets
 - [ ] **Checkpoint 3:** user tries programs, Lock Screen buttons and widgets on the phone
 - [ ] 5. Hardening: UI tests, accessibility, 1,000-workout performance
 - [ ] **Checkpoint 4:** user accepts v1
 
 Step 4 begins with a device test of App Groups and Live Activity buttons on the free account.
+
+## Tracked improvements
+
+Requested at checkpoint 2. Not urgent.
+
+- [ ] **Complete a set that has no reps typed.** Today, checking it opens the number pad. Instead, fill the reps in and complete it: use the template's target, otherwise the last set of the same exercise. Open the pad only when neither exists.
+  - To settle when building: "last set" should mean the latest completed set in this workout, then the last workout. Timed exercises should do the same with time. Warm-ups should not fill in working sets.
+- [ ] **Show progression from the Exercises tab.** An exercise's page should include its progression chart, or link to its progress screen. Fits with the progress charts in step 4.
+- [ ] **App icon** in the Kanagawa colours. The app currently shows a placeholder.
 
 ## Risks
 

@@ -219,5 +219,7 @@ struct WorkoutModelTests {
         #expect(harness.model.pad?.field == harness.field(0, 0, .reps))
         #expect(harness.model.problem == .incompleteSet)
         #expect(harness.session.state != nil)
+        harness.press(5)
+        #expect(harness.model.problem == nil)
     }
 }

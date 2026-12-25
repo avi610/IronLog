@@ -36,7 +36,6 @@ final class WorkoutModel {
     private(set) var settings: AppSettings?
     /// Includes archived exercises. `nil` until loaded.
     private(set) var catalog: [UUID: Exercise]?
-    private(set) var problem: Problem?
     private(set) var summary: WorkoutSummaryResult?
     /// Records could not be worked out, so an empty list does not mean there were none.
     private(set) var isMissingRecords = false
@@ -45,6 +44,7 @@ final class WorkoutModel {
     /// An exercise that was just added and should be scrolled to.
     private(set) var newExerciseID: UUID?
     private var openPad: Pad?
+    private var reportedProblem: Problem?
 
     init(session: ActiveWorkoutStore, exercises: any ExerciseRepository, settings: any SettingsStore) {
         self.session = session
@@ -136,7 +136,6 @@ final class WorkoutModel {
         do {
             try session.toggleSet(id: setID)
             if !set.isCompleted, openPad?.field.setID == setID { closePad() }
-            if problem == .incompleteSet { problem = nil }
         } catch SessionError.missingValues {
             focus(SetField(setID: setID, kind: WorkoutLayout.requiredField(for: exercise)))
         } catch {
@@ -229,8 +228,16 @@ final class WorkoutModel {
         return unchecked > 0 ? .confirm(unchecked: unchecked) : .finish
     }
 
+    /// An incomplete set stops being a problem as soon as it is filled in, unchecked or deleted.
+    var problem: Problem? {
+        if reportedProblem == .incompleteSet {
+            guard case .fix = finishStep else { return nil }
+        }
+        return reportedProblem
+    }
+
     func showIncompleteSet(_ field: SetField) {
-        problem = .incompleteSet
+        reportedProblem = .incompleteSet
         focus(field)
     }
 
@@ -239,7 +246,7 @@ final class WorkoutModel {
         isEnding = true
         defer { isEnding = false }
         closePad()
-        problem = nil
+        reportedProblem = nil
         do {
             let result = try await session.finish()
             if case .historyUnavailable = session.lastError { isMissingRecords = true }
@@ -248,7 +255,7 @@ final class WorkoutModel {
             let kind = ids.first.flatMap(find).map { WorkoutLayout.requiredField(for: $0.exercise) }
             if let id = ids.first, let kind { showIncompleteSet(SetField(setID: id, kind: kind)) }
         } catch {
-            problem = .finishFailed(error.localizedDescription)
+            reportedProblem = .finishFailed(error.localizedDescription)
         }
     }
 
@@ -258,15 +265,15 @@ final class WorkoutModel {
         isEnding = true
         defer { isEnding = false }
         closePad()
-        problem = nil
+        reportedProblem = nil
         do {
             try await session.discard()
             isDiscarded = true
         } catch {
-            problem = .discardFailed(error.localizedDescription)
+            reportedProblem = .discardFailed(error.localizedDescription)
         }
         return isDiscarded
     }
 
-    func dismissProblem() { problem = nil }
+    func dismissProblem() { reportedProblem = nil }
 }

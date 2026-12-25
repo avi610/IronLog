@@ -25,7 +25,8 @@ public struct ActiveWorkoutScreen: View {
     public var body: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .screenContent()
+            // Not `screenContent()`: its text colour would also replace the accent on toolbar buttons.
+            .background(Theme.background)
             .task { await model.observe() }
             .onAppear {
                 couldScreenSleep = !UIApplication.shared.isIdleTimerDisabled
@@ -51,7 +52,9 @@ public struct ActiveWorkoutScreen: View {
             } else {
                 EmptyState(
                     "No workout in progress", message: "Start one from the Train tab.", systemImage: "dumbbell",
-                    actionTitle: "Close", action: onClose)
+                    actionTitle: "Close", action: onClose
+                )
+                .screenContent()
             }
         } else {
             Color.clear
@@ -74,6 +77,7 @@ public struct ActiveWorkoutScreen: View {
             .buttonStyle(.secondary(.fullWidth))
             .padding(Theme.spacing)
         }
+        .screenContent()
         .alert(WorkoutQuestion.discard.title, isPresented: $isAskingToDiscard) {
             Button("Discard workout", role: .destructive) { Task { if await model.discard() { onClose() } } }
             Button("Cancel", role: .cancel) {}

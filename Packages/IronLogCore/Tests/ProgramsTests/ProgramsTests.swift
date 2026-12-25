@@ -239,7 +239,7 @@ struct RuleTests {
 
     @Test("A slot with nothing checked is unchanged, but the day still moves on")
     func unchecked() {
-        let run = BuiltInPrograms.makeRun(definition: BuiltInPrograms.fiveByFive, startingWeights: [:], startedAt: Fixtures.now)
+        let run = BuiltInPrograms.makeRun(definition: BuiltInPrograms.fiveByFive, startingWeights: [:], unit: .kg, startedAt: Fixtures.now)
         let workout = perform(ProgressionEngine.plan(run, settings: kg)) { exercise in
             guard exercise.exerciseID == BuiltInExerciseID.benchPress else { return }
             for index in exercise.sets.indices { exercise.sets[index].completedAt = nil }
@@ -263,7 +263,7 @@ struct RuleTests {
 struct PositionTests {
     @Test("The same workout twice changes nothing", arguments: BuiltInPrograms.all)
     func idempotent(definition: ProgramDefinition) {
-        var run = BuiltInPrograms.makeRun(definition: definition, startingWeights: [:], startedAt: Fixtures.now)
+        var run = BuiltInPrograms.makeRun(definition: definition, startingWeights: [:], unit: .kg, startedAt: Fixtures.now)
         // The last day of the last week, where a repeat would do the most damage.
         run.week = definition.weeksPerCycle - 1
         run.dayIndex = definition.days.count - 1
@@ -290,7 +290,7 @@ struct PositionTests {
     func skip() {
         let run = BuiltInPrograms.makeRun(
             definition: BuiltInPrograms.fiveByFive, startingWeights: [BuiltInExerciseID.backSquat: Weight(60, .kg)],
-            startedAt: Fixtures.now)
+            unit: .kg, startedAt: Fixtures.now)
         var expected = run
         expected.dayIndex = 1
         #expect(ProgressionEngine.skip(run) == expected)
@@ -306,7 +306,7 @@ struct PositionTests {
             startingWeights: Dictionary(uniqueKeysWithValues: BuiltInPrograms.fiveThreeOne.days.flatMap(\.slots).map {
                 ($0.exerciseID, Weight(100, .kg))
             }),
-            startedAt: Fixtures.now)
+            unit: .kg, startedAt: Fixtures.now)
         var run = start
         for _ in 0..<15 { run = ProgressionEngine.skip(run) }
         #expect(run.slotStates == start.slotStates)
@@ -337,7 +337,7 @@ struct MalformedRunTests {
 
     @Test("A position out of range counts as the first", arguments: [-1, 99])
     func position(bad: Int) {
-        var run = BuiltInPrograms.makeRun(definition: BuiltInPrograms.fiveThreeOne, startingWeights: [:], startedAt: Fixtures.now)
+        var run = BuiltInPrograms.makeRun(definition: BuiltInPrograms.fiveThreeOne, startingWeights: [:], unit: .kg, startedAt: Fixtures.now)
         run.dayIndex = bad
         run.week = bad
         #expect(ProgressionEngine.plan(run, settings: kg).name == "Press Day")

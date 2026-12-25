@@ -12,9 +12,19 @@ public enum BuiltInPrograms {
     /// - Parameter startingWeights: keyed by **exercise ID**: a one-rep max for percentage slots, the
     ///   first working weight for the rest. An exercise left out starts at zero, which suits pull-ups
     ///   and similar; for other lifts, ask the user first.
+    /// - Parameter unit: the unit the user lifts in. For pounds, the run's copy of the program gets the
+    ///   usual pound steps (5 lb for each 2.5 kg), so weights go up evenly.
     public static func makeRun(
-        definition: ProgramDefinition, startingWeights: [UUID: Weight], startedAt: Date
+        definition: ProgramDefinition, startingWeights: [UUID: Weight], unit: WeightUnit, startedAt: Date
     ) -> ProgramRun {
+        var definition = definition
+        if unit == .lb {
+            for day in definition.days.indices {
+                for slot in definition.days[day].slots.indices {
+                    definition.days[day].slots[slot].rule = definition.days[day].slots[slot].rule.withPoundSteps
+                }
+            }
+        }
         var seen: Set<UUID> = []
         let slots = definition.days.flatMap(\.slots).filter { seen.insert($0.id).inserted }
         return ProgramRun(
@@ -24,6 +34,23 @@ public enum BuiltInPrograms {
                 if case .percentage = slot.rule { weight.kilograms *= trainingMaxFraction }
                 return SlotState(slotID: slot.id, weight: weight)
             })
+    }
+}
+
+extension ProgressionRule {
+    /// Gyms treat 2.5 kg and 5 lb as the same step, so each kilogram of increment becomes two pounds.
+    fileprivate var withPoundSteps: ProgressionRule {
+        func pounds(_ kilograms: Double) -> Double { Weight(kilograms * 2, .lb).kilograms }
+        return switch self {
+        case let .linear(sets, reps, increment, failures, factor):
+            .linear(
+                sets: sets, reps: reps, incrementKg: pounds(increment), failuresBeforeDeload: failures,
+                deloadFactor: factor)
+        case let .doubleProgression(sets, reps, increment):
+            .doubleProgression(sets: sets, reps: reps, incrementKg: pounds(increment))
+        case let .percentage(weeks, increment):
+            .percentage(weeks: weeks, cycleIncrementKg: pounds(increment))
+        }
     }
 }
 

@@ -44,7 +44,7 @@ struct SimulationTests {
                 ID.backSquat: Weight(60, .kg), ID.benchPress: Weight(50, .kg), ID.barbellRow: Weight(40, .kg),
                 ID.overheadPress: Weight(30, .kg), ID.deadlift: Weight(80, .kg),
             ],
-            startedAt: Fixtures.now)
+            unit: .kg, startedAt: Fixtures.now)
         // A is squat, bench, row. B is squat, press, deadlift. Bench is missed in the third session.
         let expected: [(String, [Double])] = [
             ("Workout A", [60, 50, 40]), ("Workout B", [62.5, 30, 80]),
@@ -64,14 +64,12 @@ struct SimulationTests {
         #expect((run.cycle, run.week, run.dayIndex) == (3, 0, 1))
     }
 
-    @Test("5×5 in lb: steps of 2.5 kg are 5.51 lb, rounded to 5 lb")
+    @Test("5×5 in lb goes up in even 5 and 10 lb steps")
     func fiveByFivePounds() {
         let lb = AppSettings.defaults(for: .lb)
         var run = BuiltInPrograms.makeRun(
             definition: BuiltInPrograms.fiveByFive,
-            startingWeights: [ID.backSquat: Weight(135, .lb), ID.deadlift: Weight(185, .lb)], startedAt: Fixtures.now)
-        // Stored squat: 135, 140.51, 146.02, 151.53, 157.05, 162.56, 168.07.
-        // Stored deadlift, every other session: 185, 196.02, 207.05.
+            startingWeights: [ID.backSquat: Weight(135, .lb), ID.deadlift: Weight(185, .lb)], unit: .lb, startedAt: Fixtures.now)
         var squats: [Double] = []
         var deadlifts: [Double] = []
         for _ in 0..<7 {
@@ -82,7 +80,7 @@ struct SimulationTests {
             }
             run = ProgressionEngine.advance(run, with: perform(plan)).run
         }
-        #expect(squats == [135, 140, 145, 150, 155, 165, 170])
+        #expect(squats == [135, 140, 145, 150, 155, 160, 165])
         #expect(deadlifts == [185, 195, 205])
     }
 
@@ -95,7 +93,7 @@ struct SimulationTests {
                 ID.overheadPress: Weight(60, .kg), ID.deadlift: Weight(180, .kg),
                 ID.benchPress: Weight(100, .kg), ID.backSquat: Weight(140, .kg), ID.latPulldown: Weight(40, .kg),
             ],
-            startedAt: Fixtures.now)
+            unit: .kg, startedAt: Fixtures.now)
         let mainLifts: [[Double]] = [
             // Week 1, 65/75/85%: press, deadlift, bench, squat.
             [35, 40, 45], [105, 122.5, 137.5], [57.5, 67.5, 77.5], [82.5, 95, 107.5],
@@ -138,7 +136,7 @@ struct SimulationTests {
     func upperLower() {
         var run = BuiltInPrograms.makeRun(
             definition: BuiltInPrograms.upperLower,
-            startingWeights: [ID.benchPress: Weight(60, .kg), ID.backSquat: Weight(80, .kg)], startedAt: Fixtures.now)
+            startingWeights: [ID.benchPress: Weight(60, .kg), ID.backSquat: Weight(80, .kg)], unit: .kg, startedAt: Fixtures.now)
         // Bench needs four weeks to reach 12, 12, 12. Squat gets there every second week.
         let benchReps = [[8, 8, 8], [10, 10, 9], [12, 12, 11], [12, 12, 12], [9, 8, 8]]
         let benchWeights = [60.0, 60, 60, 60, 62.5]

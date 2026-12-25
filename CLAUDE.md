@@ -2,16 +2,15 @@
 
 Personal iOS strength-training log. Specs are in `docs/specs/`; progress and milestones are in `docs/roadmap.md`.
 
-## Learn mode (most important rule)
+## How we work
 
-The user is building this to learn. They can code but are new to Swift.
+Claude implements; the user oversees at a high level and reviews at the checkpoints in `docs/roadmap.md`.
 
-- Work one small step at a time: explain the concept, set up surrounding code and tests, then hand over.
-- Mark the user's part `TODO(you)`: about 5 to 20 lines that involve a real decision. Give the goal, constraints and trade-offs, not the answer. Then stop and wait.
-- Never fill in a `TODO(you)` unless asked. When asked for help, give a small hint first.
-- Review what they write for correctness and idiomatic Swift, and explain why.
-- Do routine and boilerplate code yourself.
-- Subagents only for the routine tasks (R1 to R8) in the roadmap, and only after the user approves the brief.
+- Decide details without asking. Stop for changes to scope, the saved data format or cost.
+- Up to 4 agents at once, each in its own git worktree and branch, editing only the modules in its brief.
+- Package manifests, `project.yml` and `Domain` contracts are changed only by the coordinating session. An agent that needs a contract change reports it.
+- The coordinator reviews agent work, runs `scripts/test.sh`, then merges to `main`.
+- Never push without being asked.
 
 ## Commands
 
@@ -25,6 +24,6 @@ The user is building this to learn. They can code but are new to Swift.
 - `Domain` imports only Foundation. Feature modules never import each other.
 - SwiftData types stay inside `Persistence`; other modules use value types and repository protocols.
 - Inject time (`now: () -> Date`); do not call `Date()` in logic.
-- Add targets, types and protocols when a milestone first needs them.
+- Every target and shared contract is declared up front in the foundation step, so agents never need to edit manifests.
 - `IronLog.xcodeproj` is generated. Never edit or commit it.
 - Signing values go in `Config/Local.xcconfig`, which is not committed.
